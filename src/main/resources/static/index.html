@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Student Registration</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <nav>
+        <strong>🎓 Student Portal</strong>
+        <div>
+            <a href="index.html">Register</a>
+            <a href="admin.html">Admin Dashboard</a>
+        </div>
+    </nav>
+
+    <div class="container">
+        <div class="card">
+            <h1>Register for a Course</h1>
+            <form id="registerForm">
+                <label for="name">Full Name</label>
+                <input type="text" id="name" required>
+
+                <label for="email">Email</label>
+                <input type="email" id="email" required>
+
+                <label for="phone">Phone Number</label>
+                <input type="text" id="phone" required>
+
+                <label for="courseCode">Course</label>
+                <select id="courseCode" required>
+                    <option value="">Loading courses...</option>
+                </select>
+
+                <button type="submit">Register</button>
+                <div id="registerMsg" class="msg"></div>
+            </form>
+        </div>
+
+        <div class="card" id="lookupCard" style="display:none;">
+            <h2>Registration Successful</h2>
+            <p id="lookupResult"></p>
+        </div>
+
+        <div class="card">
+            <h2>Check My Status</h2>
+            <label for="lookupId">Student ID</label>
+            <input type="text" id="lookupId" placeholder="e.g. 1">
+            <button type="button" id="lookupBtn" class="secondary">Check Status</button>
+            <div id="statusResult" class="msg"></div>
+        </div>
+    </div>
+
+    <script src="js/student.js"></script>
+</body>
+</html>

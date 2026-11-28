@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Admin Dashboard</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <nav>
+        <strong>🛠 Admin Dashboard</strong>
+        <div>
+            <a href="index.html">Student Portal</a>
+            <a href="admin.html">Admin Dashboard</a>
+        </div>
+    </nav>
+
+    <div class="container">
+
+        <div class="stats-row" id="statsRow">
+            <div class="stat-box"><div class="value" id="statTotal">-</div><div class="label">TOTAL STUDENTS</div></div>
+            <div class="stat-box"><div class="value" id="statPaid">-</div><div class="label">FEES PAID</div></div>
+            <div class="stat-box"><div class="value" id="statUnpaid">-</div><div class="label">FEES UNPAID</div></div>
+        </div>
+
+        <div class="card">
+            <h1>All Students</h1>
+            <div>
+                <button class="secondary" onclick="loadStudents('all')">All</button>
+                <button class="secondary" onclick="loadStudents('paid')">Paid Only</button>
+                <button class="secondary" onclick="loadStudents('unpaid')">Unpaid Only</button>
+                <button class="secondary" onclick="refreshAll()">Refresh</button>
+            </div>
+            <table id="studentsTable">
+                <thead>
+                    <tr>
+                        <th>ID</th><th>Name</th><th>Email</th><th>Phone</th>
+                        <th>Course</th><th>Fee Status</th><th>Registered</th><th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="studentsBody">
+                    <tr><td colspan="8">Loading...</td></tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="card" id="editCard" style="display:none;">
+            <h2>Edit Student #<span id="editId"></span></h2>
+            <form id="editForm">
+                <label>Name</label>
+                <input type="text" id="editName">
+                <label>Email</label>
+                <input type="email" id="editEmail">
+                <label>Phone</label>
+                <input type="text" id="editPhone">
+                <label>Course Code</label>
+                <input type="text" id="editCourseCode" placeholder="e.g. CS101">
+                <button type="submit">Save Changes</button>
+                <button type="button" class="secondary" onclick="closeEdit()">Cancel</button>
+                <div id="editMsg" class="msg"></div>
+            </form>
+        </div>
+    </div>
+
+    <script src="js/admin.js"></script>
+</body>
+</html>
