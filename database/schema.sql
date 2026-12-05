@@ -17,6 +17,7 @@
 -- ============================================================================
 
 -- Drop tables if re-running this script during development (children first!)
+DROP TABLE IF EXISTS payments;
 DROP TABLE IF EXISTS students;
 DROP TABLE IF EXISTS courses;
 
@@ -41,13 +42,31 @@ CREATE TABLE students (
     email          VARCHAR(150) NOT NULL UNIQUE,
     phone          VARCHAR(20),
     course_id      BIGINT NOT NULL REFERENCES courses(id) ON DELETE RESTRICT,
-    fee_status     VARCHAR(10) NOT NULL DEFAULT 'UNPAID' CHECK (fee_status IN ('PAID', 'UNPAID')),
+    total_fees     NUMERIC(10, 2) NOT NULL,
+    fee_status     VARCHAR(20) NOT NULL DEFAULT 'UNPAID'
+                       CHECK (fee_status IN ('PAID', 'UNPAID', 'PARTIALLY_PAID')),
     registered_at  TIMESTAMP NOT NULL DEFAULT NOW()
+);
+
+-- ----------------------------------------------------------------------------
+-- PAYMENT LEDGER
+-- ----------------------------------------------------------------------------
+CREATE TABLE payments (
+    id              BIGSERIAL PRIMARY KEY,
+    student_id      BIGINT NOT NULL REFERENCES students(id) ON DELETE CASCADE,
+    amount          NUMERIC(10, 2) NOT NULL CHECK (amount > 0),
+    payment_date    DATE NOT NULL,
+    status          VARCHAR(10) NOT NULL DEFAULT 'PENDING'
+                        CHECK (status IN ('PENDING', 'VERIFIED', 'REJECTED')),
+    idempotency_key VARCHAR(100) NOT NULL UNIQUE,
+    created_at      TIMESTAMP NOT NULL DEFAULT NOW(),
+    reviewed_at     TIMESTAMP
 );
 
 -- Helpful indexes for the lookups the app performs most often
 CREATE INDEX idx_students_fee_status ON students(fee_status);
 CREATE INDEX idx_students_course_id  ON students(course_id);
+CREATE INDEX idx_payments_student_status ON payments(student_id, status);
 
 -- ----------------------------------------------------------------------------
 -- SEED DATA - a handful of default courses (matches StartupDataLoader.java,

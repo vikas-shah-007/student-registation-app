@@ -1,6 +1,7 @@
 package com.studentapp.exception;
 
 import com.studentapp.dto.ErrorResponse;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.FieldError;
@@ -23,16 +24,19 @@ import java.util.Map;
 public class GlobalExceptionHandler {
 
     // 404 - entity not found
-    @ExceptionHandler({StudentNotFoundException.class, CourseNotFoundException.class})
+    @ExceptionHandler({StudentNotFoundException.class, CourseNotFoundException.class, PaymentNotFoundException.class})
     public ResponseEntity<ErrorResponse> handleNotFound(RuntimeException ex) {
         ErrorResponse body = new ErrorResponse(HttpStatus.NOT_FOUND.value(), ex.getMessage());
         return new ResponseEntity<>(body, HttpStatus.NOT_FOUND);
     }
 
     // 409 - conflict, e.g. duplicate email
-    @ExceptionHandler(DuplicateEmailException.class)
-    public ResponseEntity<ErrorResponse> handleDuplicate(DuplicateEmailException ex) {
-        ErrorResponse body = new ErrorResponse(HttpStatus.CONFLICT.value(), ex.getMessage());
+    @ExceptionHandler({DuplicateEmailException.class, PaymentConflictException.class, DataIntegrityViolationException.class})
+    public ResponseEntity<ErrorResponse> handleConflict(RuntimeException ex) {
+        String message = ex instanceof DataIntegrityViolationException
+                ? "The request conflicts with existing data"
+                : ex.getMessage();
+        ErrorResponse body = new ErrorResponse(HttpStatus.CONFLICT.value(), message);
         return new ResponseEntity<>(body, HttpStatus.CONFLICT);
     }
 

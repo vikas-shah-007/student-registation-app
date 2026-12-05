@@ -2,6 +2,10 @@ package com.studentapp.dto;
 
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.DecimalMin;
+import jakarta.validation.constraints.Digits;
+
+import java.math.BigDecimal;
 
 /**
  * DTO (Data Transfer Object) used as the REQUEST BODY when a student registers.
@@ -24,6 +28,10 @@ public class StudentRegistrationRequest {
     @NotBlank(message = "Course code is required")
     private String courseCode; // student picks a course by its code, e.g. "CS101"
 
+    @DecimalMin(value = "0.00", message = "Initial payment cannot be negative")
+    @Digits(integer = 8, fraction = 2, message = "Initial payment must have at most 2 decimal places")
+    private BigDecimal initialPaymentAmount = BigDecimal.ZERO;
+
     public StudentRegistrationRequest() {}
 
     public String getName() { return name; }
@@ -37,4 +45,7 @@ public class StudentRegistrationRequest {
 
     public String getCourseCode() { return courseCode; }
     public void setCourseCode(String courseCode) { this.courseCode = courseCode; }
+
+    public BigDecimal getInitialPaymentAmount() { return initialPaymentAmount; }
+    public void setInitialPaymentAmount(BigDecimal initialPaymentAmount) { this.initialPaymentAmount = initialPaymentAmount; }
 }

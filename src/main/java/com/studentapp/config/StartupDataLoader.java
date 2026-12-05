@@ -2,9 +2,7 @@ package com.studentapp.config;
 
 import com.studentapp.cache.InMemoryCacheManager;
 import com.studentapp.entity.Course;
-import com.studentapp.entity.FeeStatus;
 import com.studentapp.repository.CourseRepository;
-import com.studentapp.repository.StudentRepository;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.stereotype.Component;
 
@@ -21,8 +19,6 @@ import java.util.Map;
  * Responsibilities here:
  *  1. If the courses table is empty (fresh DB), insert a few default courses.
  *  2. Warm up the HashMap course cache from whatever is in the DB.
- *  3. Warm up the ConcurrentHashMap fee-status counters from the DB so the
- *     stats endpoint is correct immediately, even after a server restart.
  *
  * Dependency Injection in action: Spring sees this class needs a
  * CourseRepository, StudentRepository and InMemoryCacheManager, and because
@@ -33,16 +29,13 @@ import java.util.Map;
 public class StartupDataLoader implements CommandLineRunner {
 
     private final CourseRepository courseRepository;
-    private final StudentRepository studentRepository;
     private final InMemoryCacheManager cacheManager;
 
     // Constructor injection (the recommended form of DI in Spring - makes
     // dependencies explicit, final, and easy to unit test with plain `new`).
     public StartupDataLoader(CourseRepository courseRepository,
-                              StudentRepository studentRepository,
                               InMemoryCacheManager cacheManager) {
         this.courseRepository = courseRepository;
-        this.studentRepository = studentRepository;
         this.cacheManager = cacheManager;
     }
 
@@ -50,7 +43,6 @@ public class StartupDataLoader implements CommandLineRunner {
     public void run(String... args) {
         seedCoursesIfEmpty();
         warmUpCourseCache();
-        warmUpFeeCounters();
     }
 
     private void seedCoursesIfEmpty() {
@@ -76,11 +68,4 @@ public class StartupDataLoader implements CommandLineRunner {
         System.out.println("Course cache warmed with " + map.size() + " courses.");
     }
 
-    private void warmUpFeeCounters() {
-        long paid = studentRepository.countByFeeStatus(FeeStatus.PAID);
-        long unpaid = studentRepository.countByFeeStatus(FeeStatus.UNPAID);
-        cacheManager.setCounter(FeeStatus.PAID.name(), paid);
-        cacheManager.setCounter(FeeStatus.UNPAID.name(), unpaid);
-        System.out.println("Fee counters warmed -> PAID: " + paid + ", UNPAID: " + unpaid);
-    }
 }

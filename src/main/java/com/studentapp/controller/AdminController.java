@@ -1,11 +1,17 @@
 package com.studentapp.controller;
 
 import com.studentapp.dto.StatsResponse;
+import com.studentapp.dto.FeeSummaryResponse;
+import com.studentapp.dto.PaymentRequest;
+import com.studentapp.dto.PaymentResponse;
 import com.studentapp.dto.StudentResponse;
 import com.studentapp.dto.StudentUpdateRequest;
 import com.studentapp.entity.FeeStatus;
+import com.studentapp.entity.PaymentStatus;
+import com.studentapp.exception.PaymentConflictException;
 import com.studentapp.service.StudentService;
 import jakarta.validation.Valid;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -13,8 +19,8 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Admin-only endpoints: view every student, edit their details, flip their
- * fee-paid status, and view aggregate stats.
+ * Admin-facing endpoints: view students, manage their details, review
+ * payments, and view aggregate stats.
  *
  * (In a production app you'd add Spring Security here so only an
  * authenticated admin user can hit these routes - omitted for this demo to
@@ -42,6 +48,22 @@ public class AdminController {
         return ResponseEntity.ok(studentService.getStudentById(id));
     }
 
+    @GetMapping("/students/{id}/fees")
+    public ResponseEntity<FeeSummaryResponse> getStudentFees(@PathVariable Long id) {
+        return ResponseEntity.ok(studentService.getFeeDetails(id));
+    }
+
+    @GetMapping("/students/{id}/payments")
+    public List<PaymentResponse> getStudentPayments(@PathVariable Long id) {
+        return studentService.getPaymentHistory(id);
+    }
+
+    @PostMapping("/students/{id}/payments")
+    public ResponseEntity<PaymentResponse> addStudentPayment(@PathVariable Long id,
+                                                              @Valid @RequestBody PaymentRequest request) {
+        return ResponseEntity.status(HttpStatus.CREATED).body(studentService.addPayment(id, request));
+    }
+
     // GET /api/admin/students/paid  and  /api/admin/students/unpaid
     @GetMapping("/students/paid")
     public List<StudentResponse> getPaidStudents() {
@@ -51,6 +73,11 @@ public class AdminController {
     @GetMapping("/students/unpaid")
     public List<StudentResponse> getUnpaidStudents() {
         return studentService.getStudentsByFeeStatus(FeeStatus.UNPAID);
+    }
+
+    @GetMapping("/students/partially-paid")
+    public List<StudentResponse> getPartiallyPaidStudents() {
+        return studentService.getStudentsByFeeStatus(FeeStatus.PARTIALLY_PAID);
     }
 
     // PUT /api/admin/students/{id} -> edit name/email/phone/course
@@ -65,14 +92,18 @@ public class AdminController {
     @PatchMapping("/students/{id}/fee-status")
     public ResponseEntity<StudentResponse> updateFeeStatus(@PathVariable Long id,
                                                              @RequestBody Map<String, String> body) {
-        String statusValue = body.get("status");
-        if (statusValue == null) {
-            throw new IllegalArgumentException("Request body must contain a 'status' field: PAID or UNPAID");
-        }
-        // FeeStatus.valueOf throws IllegalArgumentException for an unknown string,
-        // which GlobalExceptionHandler turns into a clean 400 response.
-        FeeStatus newStatus = FeeStatus.valueOf(statusValue.toUpperCase());
-        return ResponseEntity.ok(studentService.updateFeeStatus(id, newStatus));
+        throw new PaymentConflictException(
+                "Fee status is calculated from verified payments. Review a payment instead.");
+    }
+
+    @PatchMapping("/payments/{paymentId}/verify")
+    public ResponseEntity<PaymentResponse> verifyPayment(@PathVariable Long paymentId) {
+        return ResponseEntity.ok(studentService.reviewPayment(paymentId, PaymentStatus.VERIFIED));
+    }
+
+    @PatchMapping("/payments/{paymentId}/reject")
+    public ResponseEntity<PaymentResponse> rejectPayment(@PathVariable Long paymentId) {
+        return ResponseEntity.ok(studentService.reviewPayment(paymentId, PaymentStatus.REJECTED));
     }
 
     // DELETE /api/admin/students/{id}

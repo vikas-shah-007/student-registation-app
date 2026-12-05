@@ -31,7 +31,8 @@ document.getElementById("registerForm").addEventListener("submit", async (e) => 
         name: document.getElementById("name").value,
         email: document.getElementById("email").value,
         phone: document.getElementById("phone").value,
-        courseCode: document.getElementById("courseCode").value
+        courseCode: document.getElementById("courseCode").value,
+        initialPaymentAmount: document.getElementById("initialPaymentAmount").value || "0"
     };
 
     try {
@@ -52,6 +53,10 @@ document.getElementById("registerForm").addEventListener("submit", async (e) => 
 
         msgBox.classList.add("success");
         msgBox.textContent = `Registered successfully! Your Student ID is ${data.id}. Save this ID to check your status later.`;
+        document.getElementById("lookupCard").style.display = "block";
+        document.getElementById("lookupResult").textContent = `Student ID: ${data.id}`;
+        document.getElementById("registrationFees").textContent =
+            `Total fees: ${data.totalFees} | Verified: ${data.totalPaid} | Pending verification: ${data.pendingAmount} | Balance: ${data.remainingBalance} | ${data.paymentPercentage}% (${data.feeStatus})`;
         document.getElementById("registerForm").reset();
         loadCourses();
     } catch (err) {
@@ -82,7 +87,7 @@ document.getElementById("lookupBtn").addEventListener("click", async () => {
 
         resultBox.classList.add("success");
         resultBox.textContent =
-            `${data.name} | Course: ${data.courseName} | Fee Status: ${data.feeStatus} | Registered: ${new Date(data.registeredAt).toLocaleString()}`;
+            `${data.name} | Course: ${data.courseName} | Fees: ${data.totalFees} | Verified: ${data.totalPaid} | Pending: ${data.pendingAmount} | Remaining: ${data.remainingBalance} | ${data.paymentPercentage}% paid (${data.feeStatus}) | Registered: ${new Date(data.registeredAt).toLocaleString()}`;
     } catch (err) {
         resultBox.classList.add("error");
         resultBox.textContent = err.message;
