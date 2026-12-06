@@ -8,5 +8,6 @@ package com.studentapp.entity;
  */
 public enum FeeStatus {
     PAID,
-    UNPAID
+    UNPAID,
+    PARTIALLY_PAID
 }

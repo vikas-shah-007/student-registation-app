@@ -2,6 +2,7 @@ package com.studentapp.dto;
 
 import com.studentapp.entity.FeeStatus;
 import com.studentapp.entity.Student;
+import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
 /**
@@ -17,6 +18,11 @@ public class StudentResponse {
     private String phone;
     private String courseCode;
     private String courseName;
+    private BigDecimal totalFees;
+    private BigDecimal totalPaid;
+    private BigDecimal pendingAmount;
+    private BigDecimal remainingBalance;
+    private BigDecimal paymentPercentage;
     private FeeStatus feeStatus;
     private LocalDateTime registeredAt;
 
@@ -27,7 +33,7 @@ public class StudentResponse {
      * controller/service that needs this mapping calls the same logic
      * (keeps mapping consistent and easy to change later).
      */
-    public static StudentResponse fromEntity(Student student) {
+    public static StudentResponse fromEntity(Student student, BigDecimal totalPaid, BigDecimal pendingAmount) {
         StudentResponse dto = new StudentResponse();
         dto.setId(student.getId());
         dto.setName(student.getName());
@@ -35,9 +41,22 @@ public class StudentResponse {
         dto.setPhone(student.getPhone());
         dto.setCourseCode(student.getCourse().getCode());
         dto.setCourseName(student.getCourse().getName());
-        dto.setFeeStatus(student.getFeeStatus());
+        FeeSummaryResponse summary = FeeSummaryResponse.fromStudent(student, totalPaid, pendingAmount);
+        dto.setTotalFees(summary.getTotalFees());
+        dto.setTotalPaid(totalPaid);
+        dto.setPendingAmount(pendingAmount);
+        dto.setRemainingBalance(summary.getRemainingBalance());
+        dto.setPaymentPercentage(summary.getPaymentPercentage());
+        dto.setFeeStatus(summary.getPaymentStatus());
         dto.setRegisteredAt(student.getRegisteredAt());
         return dto;
+    }
+
+    public static FeeStatus calculateFeeStatus(BigDecimal totalPaid, BigDecimal totalFees) {
+        if (totalPaid.signum() == 0) {
+            return FeeStatus.UNPAID;
+        }
+        return totalPaid.compareTo(totalFees) >= 0 ? FeeStatus.PAID : FeeStatus.PARTIALLY_PAID;
     }
 
     public Long getId() { return id; }
@@ -57,6 +76,21 @@ public class StudentResponse {
 
     public String getCourseName() { return courseName; }
     public void setCourseName(String courseName) { this.courseName = courseName; }
+
+    public BigDecimal getTotalFees() { return totalFees; }
+    public void setTotalFees(BigDecimal totalFees) { this.totalFees = totalFees; }
+
+    public BigDecimal getTotalPaid() { return totalPaid; }
+    public void setTotalPaid(BigDecimal totalPaid) { this.totalPaid = totalPaid; }
+
+    public BigDecimal getPendingAmount() { return pendingAmount; }
+    public void setPendingAmount(BigDecimal pendingAmount) { this.pendingAmount = pendingAmount; }
+
+    public BigDecimal getRemainingBalance() { return remainingBalance; }
+    public void setRemainingBalance(BigDecimal remainingBalance) { this.remainingBalance = remainingBalance; }
+
+    public BigDecimal getPaymentPercentage() { return paymentPercentage; }
+    public void setPaymentPercentage(BigDecimal paymentPercentage) { this.paymentPercentage = paymentPercentage; }
 
     public FeeStatus getFeeStatus() { return feeStatus; }
     public void setFeeStatus(FeeStatus feeStatus) { this.feeStatus = feeStatus; }

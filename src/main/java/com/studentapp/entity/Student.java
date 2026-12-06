@@ -1,7 +1,10 @@
 package com.studentapp.entity;
 
 import jakarta.persistence.*;
+import java.math.BigDecimal;
 import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.List;
 
 /**
  * JPA Entity -> mapped to the "students" table.
@@ -32,9 +35,15 @@ public class Student {
     @JoinColumn(name = "course_id", nullable = false)
     private Course course;
 
-    @Enumerated(EnumType.STRING) // store the enum as readable text ("PAID"/"UNPAID") instead of an int
-    @Column(name = "fee_status", nullable = false, length = 10)
+    @Column(name = "total_fees", nullable = false, precision = 10, scale = 2)
+    private BigDecimal totalFees;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "fee_status", nullable = false, length = 20)
     private FeeStatus feeStatus = FeeStatus.UNPAID;
+
+    @OneToMany(mappedBy = "student", cascade = CascadeType.REMOVE)
+    private List<Payment> payments = new ArrayList<>();
 
     @Column(name = "registered_at", nullable = false, updatable = false)
     private LocalDateTime registeredAt;
@@ -47,6 +56,7 @@ public class Student {
         this.email = email;
         this.phone = phone;
         this.course = course;
+        this.totalFees = course.getFees();
         this.feeStatus = FeeStatus.UNPAID;
     }
 
@@ -76,8 +86,13 @@ public class Student {
     public Course getCourse() { return course; }
     public void setCourse(Course course) { this.course = course; }
 
+    public BigDecimal getTotalFees() { return totalFees; }
+    public void setTotalFees(BigDecimal totalFees) { this.totalFees = totalFees; }
+
     public FeeStatus getFeeStatus() { return feeStatus; }
     public void setFeeStatus(FeeStatus feeStatus) { this.feeStatus = feeStatus; }
+
+    public List<Payment> getPayments() { return payments; }
 
     public LocalDateTime getRegisteredAt() { return registeredAt; }
     public void setRegisteredAt(LocalDateTime registeredAt) { this.registeredAt = registeredAt; }
